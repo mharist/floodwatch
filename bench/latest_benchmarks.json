@@ -1,0 +1,152 @@
+{
+  "runs": [
+    {
+      "name": "mpi_r2",
+      "backend": "mpi",
+      "ranks": 2,
+      "threads": 1,
+      "grid": "1000x1000",
+      "nx": 1000,
+      "ny": 1000,
+      "runtime_s": 1082.65,
+      "timings": {
+        "preprocess": 0.109069,
+        "compute": 988.919,
+        "halo": 15.648,
+        "reduce": 70.238,
+        "io": 0.45856,
+        "total": 1082.65
+      },
+      "steps": 6669,
+      "speedup": 1.825529949660555,
+      "efficiency": 0.9127649748302775
+    },
+    {
+      "name": "mpi_r4",
+      "backend": "mpi",
+      "ranks": 4,
+      "threads": 1,
+      "grid": "1000x1000",
+      "nx": 1000,
+      "ny": 1000,
+      "runtime_s": 1460.37,
+      "timings": {
+        "preprocess": 0.11355,
+        "compute": 971.773,
+        "halo": 229.974,
+        "reduce": 252.439,
+        "io": 1.03086,
+        "total": 1460.37
+      },
+      "steps": 6669,
+      "speedup": 1.3533625040229533,
+      "efficiency": 0.33834062600573833
+    },
+    {
+      "name": "mpi_r8",
+      "backend": "mpi",
+      "ranks": 8,
+      "threads": 1,
+      "grid": "1000x1000",
+      "nx": 1000,
+      "ny": 1000,
+      "runtime_s": 1815.95,
+      "timings": {
+        "preprocess": 0.109108,
+        "compute": 643.483,
+        "halo": 439.984,
+        "reduce": 727.883,
+        "io": 1.50028,
+        "total": 1815.95
+      },
+      "steps": 6669,
+      "speedup": 1.0883614636966876,
+      "efficiency": 0.13604518296208595
+    },
+    {
+      "name": "serial",
+      "backend": "serial",
+      "ranks": 1,
+      "threads": 1,
+      "grid": "1000x1000",
+      "nx": 1000,
+      "ny": 1000,
+      "runtime_s": 1976.41,
+      "timings": {
+        "preprocess": 0.170934,
+        "compute": 1856.08,
+        "halo": 0,
+        "reduce": 103.722,
+        "io": 0.278639,
+        "total": 1976.41
+      },
+      "steps": 6669,
+      "speedup": 1.0,
+      "efficiency": 1.0
+    },
+    {
+      "name": "weak_r1",
+      "backend": "mpi",
+      "ranks": 1,
+      "threads": 1,
+      "grid": "500x500",
+      "nx": 500,
+      "ny": 500,
+      "runtime_s": 679.927,
+      "timings": {
+        "preprocess": 0.125667,
+        "compute": 637.458,
+        "halo": 0.757051,
+        "reduce": 37.1083,
+        "io": 0.0869939,
+        "total": 679.927
+      },
+      "steps": 8782,
+      "speedup": 2.9067973473622906,
+      "efficiency": 2.9067973473622906
+    },
+    {
+      "name": "weak_r2",
+      "backend": "mpi",
+      "ranks": 2,
+      "threads": 1,
+      "grid": "707x707",
+      "nx": 707,
+      "ny": 707,
+      "runtime_s": 939.359,
+      "timings": {
+        "preprocess": 0.114883,
+        "compute": 853.988,
+        "halo": 18.4778,
+        "reduce": 60.5512,
+        "io": 0.248229,
+        "total": 939.359
+      },
+      "steps": 9528,
+      "speedup": 2.1039985777535533,
+      "efficiency": 1.0519992888767766
+    },
+    {
+      "name": "weak_r4",
+      "backend": "mpi",
+      "ranks": 4,
+      "threads": 1,
+      "grid": "1000x1000",
+      "nx": 1000,
+      "ny": 1000,
+      "runtime_s": 1483.62,
+      "timings": {
+        "preprocess": 0.164575,
+        "compute": 984.164,
+        "halo": 220.538,
+        "reduce": 272.693,
+        "io": 0.795533,
+        "total": 1483.62
+      },
+      "steps": 6669,
+      "speedup": 1.3321537860098949,
+      "efficiency": 0.3330384465024737
+    }
+  ],
+  "baseline_s": 1976.41
+}

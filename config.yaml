@@ -1,0 +1,51 @@
+# FloodWatch Configuration
+simulation:
+  horizon_s: 21600.0          # 6-hour forecast
+  cfl: 0.4                    # CFL number <= 0.4 for 2D stability
+  dt_max: 30.0                # Maximum allowed time step (seconds)
+  manning_n: 0.035            # Default Manning roughness coefficient
+  eps_dry: 1.0e-4             # Dry cell threshold (m)
+  snapshot_interval_s: 3600.0 # Hourly snapshots
+  rain_refresh_s: 900.0       # Refresh interpolated rain field every 15 min
+  checkpoint_interval_s: 7200.0 # Checkpoint every 2 hours (0 to disable)
+  seed: 42                    # Fixed seed for reproducible synthetic data
+
+grid:
+  dx: 90.0                    # Target metric resolution (m)
+  ref_nx: 1000                # Reference benchmark grid width
+  ref_ny: 1000                # Reference benchmark grid height
+
+rainfall:
+  idw_power: 2.0
+  min_dist_sq: 1.0
+
+inflow:
+  enabled: false
+  csv: "data/inflow.csv"
+  # Upstream boundary cell indices (flat or (row, col) pairs)
+  cells: []
+
+risk:
+  thresholds:
+    low: 0.1
+    moderate: 0.5
+    high: 1.0
+    severe: 2.0
+  hazard_upgrade_threshold: 1.0 # h * |v| >= 1.0 m^2/s upgrades LOW/MODERATE to HIGH
+  arrival_depth_m: 0.1          # Depth threshold for flood arrival time
+
+paths:
+  data_dir: "data"
+  results_dir: "results"
+  dem_bin: "data/dem.bin"
+  dem_meta: "data/dem_meta.json"
+  rainfall_csv: "data/rainfall.csv"
+  villages_csv: "data/villages.csv"
+  solver_bin: "build/floodwatch_solver"
+
+runtime:
+  default_backend: "openmp"
+  default_ranks: 4
+  default_threads: 4
+  default_gpus: 1
+  cuda_aware_mpi: false

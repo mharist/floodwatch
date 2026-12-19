@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FloodWatch — 2D SWE Flood Forecast</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <header>
+      <h1>FloodWatch</h1>
+      <p>2D Shallow Water Equations &bull; HPC Basin Forecast</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-forecast">Forecast</button>
+      <button class="tab-btn" id="tab-perf">Performance</button>
+    </div>
+
+    <div class="card">
+      <div class="form-grid">
+        <label>
+          Backend
+          <select id="backend">
+            <option value="serial">serial</option>
+            <option value="openmp">openmp</option>
+            <option value="mpi" selected>mpi</option>
+            <option value="hybrid">hybrid (MPI+OpenMP)</option>
+            <option value="cuda">cuda</option>
+            <option value="mpicuda">mpicuda</option>
+          </select>
+        </label>
+        <label>
+          Grid Scale
+          <select id="grid-scale">
+            <option value="0.5">100 x 100 (fast)</option>
+            <option value="1.0" selected>200 x 200 (default)</option>
+            <option value="2.5">500 x 500 (medium)</option>
+            <option value="5.0">1000 x 1000 (ref)</option>
+          </select>
+        </label>
+        <label>
+          MPI Ranks
+          <input id="ranks" type="number" min="1" max="64" value="4">
+        </label>
+        <label>
+          OMP Threads / GPUs
+          <input id="threads" type="number" min="1" max="64" value="2">
+        </label>
+      </div>
+      <button class="primary" id="run-btn">Run 6-Hour Forecast</button>
+      <progress id="prog" value="0" max="1" hidden></progress>
+      <div class="status-msg" id="status-msg">Ready. Select backend and run forecast.</div>
+    </div>
+
+    <div class="card" id="timings-card" hidden>
+      <div style="font-weight:600;font-size:12px;">Phase Timings</div>
+      <div class="timings-grid" id="timings-grid"></div>
+    </div>
+
+    <div class="card" id="layer-card" hidden>
+      <div class="controls-row">
+        <div class="radio-row">
+          <label><input type="radio" name="layer" value="hourly" checked> Hourly</label>
+          <label><input type="radio" name="layer" value="max"> Max Depth</label>
+          <label><input type="radio" name="layer" value="arrival"> Arrival Time</label>
+        </div>
+        <div id="slider-wrap">
+          <label>Forecast hour: <b id="hour-lbl">1</b> h</label>
+          <input id="hour-slider" type="range" min="1" max="6" value="1" style="width:100%">
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="villages-card" hidden>
+      <div class="summary-bar">
+        <span>At-risk pop: <b id="pop-at-risk">0</b></span>
+        <button class="secondary" id="dl-csv">Download CSV</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="name">Village</th>
+            <th data-sort="level">Risk</th>
+            <th data-sort="max_depth_m">Depth</th>
+            <th data-sort="arrival_min">Arrival</th>
+          </tr>
+        </thead>
+        <tbody id="village-tbody"></tbody>
+      </table>
+    </div>
+  </aside>
+
+  <main>
+    <div id="map"></div>
+    <div class="legend">
+      <div style="font-weight:600;">Water Depth (m)</div>
+      <div class="legend-bar"></div>
+      <div class="legend-labels"><span>0.05</span><span>1.5</span><span>3.0+</span></div>
+    </div>
+
+    <section id="perf-panel" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">HPC Scaling &amp; Performance Benchmarks</h2>
+        <button class="secondary" id="refresh-bench">Refresh</button>
+      </div>
+      <p style="color:var(--muted);">Results loaded from <code>/api/benchmarks</code> (300 s budget target line shown).</p>
+      <div id="bench-content" class="perf-cards"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
