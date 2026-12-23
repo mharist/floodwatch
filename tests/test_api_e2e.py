@@ -48,7 +48,10 @@ def test_serial_vs_mpi_equivalence(tmp_path: Path):
             "--horizon", "1800",
         ]
         if ranks > 1:
-            cmd = [mpiexec, "-n", str(ranks)] + cmd
+            mpi_prefix = [mpiexec]
+            if os.name != "nt":
+                mpi_prefix.append("--oversubscribe")
+            cmd = mpi_prefix + ["-n", str(ranks)] + cmd
         res = subprocess.run(cmd, env=env, capture_output=True, text=True)
         assert res.returncode == 0, res.stderr
         return json.loads((jdir / "meta.json").read_text(encoding="utf-8"))
@@ -60,6 +63,49 @@ def test_serial_vs_mpi_equivalence(tmp_path: Path):
     assert m_serial["dmax_hash"] == m_mpi2["dmax_hash"]
     assert m_serial["dmax_hash"] == m_mpi4["dmax_hash"]
     assert m_serial["steps"] == m_mpi4["steps"]
+
+
+@pytest.mark.skipif(_find_solver() is None, reason="C++ solver binary not built")
+def test_prime_grid_mpi_equivalence(tmp_path: Path):
+    """Non-divisible prime grid (61x73) with prime rank counts (3, 5) catches split off-by-one bugs."""
+    solver = _find_solver()
+    mpiexec = shutil.which("mpiexec") or shutil.which("mpirun")
+    if not mpiexec:
+        pytest.skip("mpiexec not available")
+
+    data_dir = tmp_path / "data"
+    generate_synthetic_basin(data_dir, nx=61, ny=73, dx=90.0, seed=42)
+
+    env = os.environ.copy()
+    env["PATH"] = r"C:\msys64\ucrt64\bin;C:\Program Files\Microsoft MPI\Bin;" + env.get("PATH", "")
+
+    def run_ranks(ranks: int, jdir: Path) -> dict:
+        cmd = [
+            str(solver),
+            "--backend", "serial" if ranks == 1 else "mpi",
+            "--job-dir", str(jdir),
+            "--dem-bin", str(data_dir / "dem.bin"),
+            "--dem-meta", str(data_dir / "dem_meta.json"),
+            "--rainfall", str(data_dir / "rainfall.csv"),
+            "--villages", str(data_dir / "villages.csv"),
+            "--horizon", "600",
+        ]
+        if ranks > 1:
+            mpi_prefix = [mpiexec]
+            if os.name != "nt":
+                mpi_prefix.append("--oversubscribe")
+            cmd = mpi_prefix + ["-n", str(ranks)] + cmd
+        res = subprocess.run(cmd, env=env, capture_output=True, text=True)
+        assert res.returncode == 0, res.stderr
+        return json.loads((jdir / "meta.json").read_text(encoding="utf-8"))
+
+    m1 = run_ranks(1, tmp_path / "p_r1")
+    m3 = run_ranks(3, tmp_path / "p_r3")
+    m5 = run_ranks(5, tmp_path / "p_r5")
+
+    assert m1["dmax_hash"] == m3["dmax_hash"]
+    assert m1["dmax_hash"] == m5["dmax_hash"]
+    assert m1["steps"] == m5["steps"]
 
 
 @pytest.mark.skipif(_find_solver() is None, reason="C++ solver binary not built")

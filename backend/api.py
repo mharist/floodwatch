@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,7 +15,7 @@ from backend.jobs import ForecastRequest, JobManager
 
 
 class ForecastCreateBody(BaseModel):
-    backend: str = Field(default="serial")
+    backend: Literal["serial", "openmp", "mpi", "hybrid", "cuda", "mpicuda"] = Field(default="serial")
     ranks: int = Field(default=1, ge=1, le=64)
     threads: int = Field(default=1, ge=1, le=64)
     gpus: int = Field(default=1, ge=1, le=16)

@@ -30,12 +30,14 @@ inline MPI_Datatype mpi_real_type() {
 }
 #endif
 
+#if FW_HAS_MPI
 void split_1d(int total, int parts, int coord, int& start, int& end) {
     const int base = total / parts;
     const int rem = total % parts;
     start = coord * base + std::min(coord, rem);
     end = start + base + (coord < rem ? 1 : 0);
 }
+#endif
 
 } // namespace
 
@@ -282,6 +284,18 @@ void MpiDecomp::end_halo_exchange(GridState& g, HaloBuffers& hb) const {
         g.h[nx + 1] = hb.recv_top[nx + 1];
         g.hu[nx + 1] = hb.recv_top[stride + nx + 1];
         g.hv[nx + 1] = hb.recv_top[2 * stride + nx + 1];
+    }
+    if (nbr_bot != MPI_PROC_NULL && nbr_left != MPI_PROC_NULL) {
+        const int row_off = (ny + 1) * stride;
+        g.h[row_off] = hb.recv_bot[0];
+        g.hu[row_off] = hb.recv_bot[stride];
+        g.hv[row_off] = hb.recv_bot[2 * stride];
+    }
+    if (nbr_bot != MPI_PROC_NULL && nbr_right != MPI_PROC_NULL) {
+        const int row_off = (ny + 1) * stride;
+        g.h[row_off + nx + 1] = hb.recv_bot[nx + 1];
+        g.hu[row_off + nx + 1] = hb.recv_bot[stride + nx + 1];
+        g.hv[row_off + nx + 1] = hb.recv_bot[2 * stride + nx + 1];
     }
 
     hb.active = false;
