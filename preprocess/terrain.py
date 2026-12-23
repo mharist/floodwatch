@@ -26,7 +26,12 @@ def load_and_preprocess_dem(
     out.mkdir(parents=True, exist_ok=True)
 
     with rasterio.open(tif_path) as src:
-        utm = src.estimate_utm_crs()
+        lon_min, lat_min, lon_max, lat_max = transform_bounds(src.crs, "EPSG:4326", *src.bounds)
+        lon_c = 0.5 * (lon_min + lon_max)
+        lat_c = 0.5 * (lat_min + lat_max)
+        zone = int((lon_c + 180.0) / 6.0) + 1
+        epsg = (32600 if lat_c >= 0.0 else 32700) + zone
+        utm = f"EPSG:{epsg}"
         tf, w, h = calculate_default_transform(
             src.crs, utm, src.width, src.height, *src.bounds, resolution=target_res
         )

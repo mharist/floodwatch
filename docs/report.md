@@ -34,21 +34,23 @@ All 1000×1000 runs executed **6,669 time steps** and produced the identical det
 
 ### Backends Verified on Google Colab (Tesla T4 GPU, CUDA 13.0, GCC 13.3.0, OpenMP 4.5, Open MPI 3.1)
 - **Hardware**: NVIDIA Tesla T4 (15 GiB VRAM, `sm_75`), Intel Xeon @ 2.00 GHz (1 core / 2 threads), 12 GiB RAM.
-- **CTest (full CUDA + OpenMP + MPI build)**: **3/3 PASSED in 0.34 s** (`lake_at_rest: 1.767e-14`, `dam_break_stoker: 1.04%`, `mass_conservation: 1.0652e-13`, `serial_vs_openmp: 0.000e+00`, `scatter_gather_linear_field: 0.000e+00`).
+- **CTest (full CUDA + OpenMP + MPI build)**: **3/3 PASSED in 0.35 s** (`lake_at_rest: 1.767e-14`, `dam_break_stoker: 1.04%`, `mass_conservation: 1.0652e-13`, `serial_vs_openmp: 0.000e+00`, `scatter_gather_linear_field: 0.000e+00`).
+- **Pytest (Linux, Open MPI `--oversubscribe`)**: **5/5 PASSED in 6.88 s** (including `test_serial_vs_mpi_equivalence`, `test_prime_grid_mpi_equivalence` on `61×73` with `3` and `5` ranks, and `test_fastapi_end_to_end`).
+- **CUDA Sanitizer (`compute-sanitizer --tool memcheck`)**: **`ERROR SUMMARY: 0 errors`** (`0.408 s` total on 100×100, 600 s horizon).
+- **ASan / UBSan (`-DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"`)**: **3/3 CTest PASSED in 1.06 s** (0 address or undefined-behavior errors).
 - **Cross-Backend Equivalence (100 × 100 grid, 1800 s, 61 steps)**:
-  - `serial`: `hash=bc0c8c6d147f67fa`, `0.104 s`
-  - `openmp` (2 threads): `hash=bc0c8c6d147f67fa`, `0.065 s` (bitwise identical)
-  - `mpi` (2 ranks, `--oversubscribe`): `hash=bc0c8c6d147f67fa`, `0.074 s` (bitwise identical)
-  - `hybrid` (2 ranks × 1 thread): `hash=bc0c8c6d147f67fa`, `0.073 s` (bitwise identical)
-  - `cuda` (Tesla T4): `0.335 s` (`compute=0.037 s`), **`CUDA vs Serial max |dmax| diff = 0.0`**
+  - `serial`: `hash=bc0c8c6d147f67fa`, `0.084 s`
+  - `openmp` (2 threads): `hash=bc0c8c6d147f67fa`, `0.076 s` (bitwise identical)
+  - `mpi` (2 ranks, `--oversubscribe`): `hash=bc0c8c6d147f67fa`, `0.069 s` (bitwise identical)
+  - `hybrid` (2 ranks × 1 thread): `hash=bc0c8c6d147f67fa`, `0.072 s` (bitwise identical)
+  - `cuda` (Tesla T4): `0.348 s` (`compute=0.022 s`), **`CUDA vs Serial max |dmax| diff = 0.0`**
 
 ### 1000 × 1000 6-Hour Reference Benchmark — 300 s Gate PASSED on GPU
 
 | Backend / Precision | Platform | Compute (s) | Halo (s) | Reduce (s) | I/O (s) | Total (s) | vs Laptop Serial | 300 s Gate |
 |---|---|---:|---:|---:|---:|---:|---:|:---:|
-| `cuda` (`float64`) | Colab Tesla T4 | 47.12 | 0.09 | 3.52 | 0.29 | **62.09** | **31.8×** | **PASS** |
-| `cuda` (`float32`) | Colab Tesla T4 | 5.72 | 0.08 | 0.90 | 0.20 | **17.78** | **111.1×** | **PASS** |
-| `cuda` (`float32`, run 2) | Colab Tesla T4 | 5.60 | 0.08 | 0.88 | 0.21 | **17.81** | **111.0×** | **PASS** |
+| `cuda` (`float64`) | Colab Tesla T4 | 47.28 | 0.09 | 3.54 | 0.32 | **61.68** | **32.0×** | **PASS** |
+| `cuda` (`float32`) | Colab Tesla T4 | 5.39 | 0.08 | 0.85 | 0.18 | **16.92** | **116.8×** | **PASS** |
 
 ## 3. Bottleneck Analysis
 1. **Memory Bandwidth & Double Precision**: The 5-point Rusanov stencil is memory-bandwidth bound (~150 FLOPs/cell vs ~80 bytes/cell transferred in `float64`). On a laptop's dual-channel memory bus, 2 MPI ranks saturate memory bandwidth (`1.83×` speedup, `91.3%` efficiency).
