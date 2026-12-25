@@ -37,7 +37,8 @@ All 1000×1000 runs executed **6,669 time steps** and produced the identical det
 - **CTest (full CUDA + OpenMP + MPI build)**: **3/3 PASSED in 0.35 s** (`lake_at_rest: 1.767e-14`, `dam_break_stoker: 1.04%`, `mass_conservation: 1.0652e-13`, `serial_vs_openmp: 0.000e+00`, `scatter_gather_linear_field: 0.000e+00`).
 - **Pytest (Linux, Open MPI `--oversubscribe`)**: **5/5 PASSED in 6.88 s** (including `test_serial_vs_mpi_equivalence`, `test_prime_grid_mpi_equivalence` on `61×73` with `3` and `5` ranks, and `test_fastapi_end_to_end`).
 - **CUDA Sanitizer (`compute-sanitizer --tool memcheck`)**: **`ERROR SUMMARY: 0 errors`** (`0.408 s` total on 100×100, 600 s horizon).
-- **ASan / UBSan (`-DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"`)**: **3/3 CTest PASSED in 1.06 s** (0 address or undefined-behavior errors).
+- **ASan / UBSan (`-DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"`)**: **3/3 CTest PASSED in 2.17 s** (0 address or undefined-behavior errors).
+- **Real GeoTIFF Preprocessing (`rasterio`)**: **`GeoTIFF OK: 89 x 105 crs= EPSG:32643`** (void-fill + UTM reprojection + resampling verified).
 - **Cross-Backend Equivalence (100 × 100 grid, 1800 s, 61 steps)**:
   - `serial`: `hash=bc0c8c6d147f67fa`, `0.084 s`
   - `openmp` (2 threads): `hash=bc0c8c6d147f67fa`, `0.076 s` (bitwise identical)
